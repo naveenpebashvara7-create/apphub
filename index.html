@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a1020">
+<meta name="description" content="AppHub helps you select Windows applications and generate an installer script powered by winget.">
+<title>AppHub — Install your essentials</title>
+<style>
+:root{--bg:#090f1e;--panel:#111a2d;--panel2:#17233b;--line:#273653;--muted:#9eacc7;--text:#f1f5ff;--blue:#8ba5ff;--purple:#a78bfa;--green:#77e0b2}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% -5%,#243764 0,transparent 35%),radial-gradient(ellipse at 100% 20%,#241d4b 0,transparent 30%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.wrap{max-width:1180px;margin:auto;padding:0 24px}
+header{height:78px;border-bottom:1px solid #ffffff10;display:flex;align-items:center}
+.nav{display:flex;align-items:center;justify-content:space-between;width:100%;gap:18px}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:850;letter-spacing:-.6px}
+.logo{height:42px;width:42px;border-radius:14px;background:linear-gradient(135deg,#779aff,#9a70ef);display:grid;place-items:center;box-shadow:0 7px 25px #718fff44;font-size:23px}
+.navright{display:flex;gap:9px;align-items:center;color:var(--muted);font-size:13px}
+.status{border:1px solid #314261;border-radius:99px;padding:7px 12px;background:#111a2b}
+.hero{padding:55px 0 27px;display:flex;justify-content:space-between;align-items:end;gap:25px}
+.eyebrow{color:#a8bbff;font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:13px}
+h1{font-size:clamp(36px,5vw,58px);line-height:1.02;letter-spacing:-2.4px;margin:0 0 15px}
+.grad{background:linear-gradient(90deg,#9db6ff,#c5a2ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:650px;color:var(--muted);font-size:16px;margin:0}
+.hero-stat{min-width:150px;border:1px solid var(--line);background:#111a2dbb;border-radius:17px;padding:17px 20px}
+.hero-stat b{font-size:27px;display:block}.hero-stat span{font-size:12px;color:var(--muted)}
+.info{border:1px solid #66552e;background:#2a251b;color:#f7dfa1;border-radius:13px;padding:12px 15px;font-size:13px;margin:10px 0 25px}
+.info b{color:#ffedbd}
+.controls{display:flex;gap:11px;align-items:center;margin-bottom:17px;flex-wrap:wrap}
+.searchbox{position:relative;flex:1;min-width:230px}.searchbox span{position:absolute;left:14px;top:10px;color:#8293b3;font-size:18px}
+#search{width:100%;background:#111a2d;border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 43px;color:var(--text);outline:none}
+#search:focus{border-color:#829cff;box-shadow:0 0 0 3px #829cff20}
+.filter{background:#111a2d;border:1px solid var(--line);border-radius:12px;color:var(--text);padding:12px 14px}
+.smallbtn{border:1px solid var(--line);background:#17233b;color:#dce5ff;border-radius:11px;padding:11px 14px}
+.categories{display:flex;gap:8px;overflow:auto;padding:0 0 17px;scrollbar-width:thin}
+.chip{white-space:nowrap;border:1px solid var(--line);background:#111a2d;color:#aebbd4;padding:8px 13px;border-radius:99px;font-size:13px}
+.chip.active{background:#26365d;border-color:#718fff;color:#fff}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:6px 0 14px}
+.sectionhead h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.app{display:flex;align-items:flex-start;gap:12px;padding:16px;background:linear-gradient(145deg,#141f35,#10182a);border:1px solid #293956;border-radius:15px;min-height:112px;cursor:pointer;transition:.16s;position:relative}
+.app:hover{transform:translateY(-2px);border-color:#607bc6}.app.selected{border-color:#829cff;background:linear-gradient(145deg,#1d2e53,#141f37);box-shadow:0 0 0 1px #829cff22}
+.app input{width:17px;height:17px;margin:4px 0 0;accent-color:#8da7ff}
+.appicon{width:39px;height:39px;flex:none;border-radius:12px;background:#ffffff0b;display:grid;place-items:center;font-size:23px}
+.apptext{min-width:0;flex:1}.apptext b{display:block;font-size:14px;margin:0 0 4px}.apptext small{display:block;color:var(--muted);font-size:12px;line-height:1.4}
+.appcat{font-size:10px;color:#9fb4ff;text-transform:uppercase;letter-spacing:.7px;margin-top:8px;display:block}
+.empty{grid-column:1/-1;text-align:center;padding:40px;color:var(--muted);border:1px dashed var(--line);border-radius:15px}
+.selection{position:sticky;bottom:12px;margin:23px 0 35px;border:1px solid #465c8c;background:#101a2ded;backdrop-filter:blur(18px);box-shadow:0 15px 45px #0008;border-radius:17px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.selinfo{display:flex;align-items:center;gap:13px}.countbubble{width:42px;height:42px;border-radius:13px;background:#27395f;display:grid;place-items:center;color:#c7d4ff;font-weight:850;font-size:18px}
+.selinfo b{display:block}.selinfo small{color:var(--muted)}
+.actions{display:flex;gap:9px}.primary{border:0;background:linear-gradient(110deg,#8da9ff,#b18bff);color:#10172b;font-weight:850;padding:12px 17px;border-radius:11px}.primary:disabled{opacity:.35;cursor:not-allowed}
+footer{border-top:1px solid #ffffff12;padding:25px 0 38px;color:#8190ad;font-size:12px}
+.modalback{position:fixed;inset:0;background:#050914d9;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal{max-width:650px;width:100%;background:#111b30;border:1px solid #35496e;border-radius:18px;padding:22px;max-height:90vh;overflow:auto;box-shadow:0 20px 80px #000a}
+.modal h3{margin:0 0 8px;font-size:21px}.modal p{color:var(--muted);font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080e1b;border:1px solid #293653;border-radius:12px;padding:14px;color:#c9d7ff;font-size:12px;max-height:300px;overflow:auto}
+.modalactions{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap;margin-top:15px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-stat{display:none}}
+@media(max-width:570px){.wrap{padding:0 15px}.hero{padding-top:38px}.grid{grid-template-columns:1fr}.navright .status:first-child{display:none}.selection{align-items:stretch;flex-direction:column}.actions button{flex:1}.app{min-height:98px}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><div class="brand"><div class="logo">⬇</div>AppHub</div><div class="navright"><span class="status">✦ Curated Windows apps</span><span class="status">Windows 10 / 11</span></div></div></header>
+<main class="wrap">
+<section class="hero"><div><div class="eyebrow">The simple way to set up your PC</div><h1>All your apps.<br><span class="grad">One easy setup.</span></h1><p>Choose the applications you need. AppHub builds a PowerShell installer script that uses Windows Package Manager to install your selection.</p></div><div class="hero-stat"><b id="totalApps">40+</b><span>available applications</span></div></section>
+<div class="info"><b>Before you install:</b> AppHub creates a script; it does not host or repackage application installers. The target Windows PC needs <b>winget</b> and an internet connection. Review the script and package IDs before running it.</div>
+<div class="controls"><div class="searchbox"><span>⌕</span><input id="search" placeholder="Search apps, tools, browsers..." autocomplete="off"></div><button class="smallbtn" id="selectVisible">Select visible</button><button class="smallbtn" id="clear">Clear</button></div>
+<div class="categories" id="categories"></div>
+<div class="sectionhead"><h2>Explore applications</h2><span class="muted" id="shownCount"></span></div>
+<div class="grid" id="grid"></div>
+<div class="selection"><div class="selinfo"><div class="countbubble" id="count">0</div><div><b id="selectedLabel">No apps selected</b><small>Build an installer for your selected apps</small></div></div><div class="actions"><button class="smallbtn" id="viewSelected">Review</button><button class="primary" id="build" disabled>↓ Create installer</button></div></div>
+</main>
+<footer><div class="wrap">AppHub is an independent project and is not affiliated with Microsoft or the application publishers. App names and package identifiers are provided for convenience and may change. Verify publisher, package ID and installer behavior before installation.</div></footer>
+<div class="modalback" id="modal"><div class="modal"><h3 id="modalTitle">Your AppHub installer</h3><p id="modalDesc">Review the selected applications and generated script.</p><div id="modalBody"></div><div class="modalactions"><button class="smallbtn" id="close">Close</button><button class="smallbtn" id="copy">Copy script</button><button class="primary" id="download">Download .ps1</button></div></div></div>
+<script>
+const APPS = [{"id": "Google.Chrome", "name": "Google Chrome", "cat": "Browsers", "desc": "Fast, secure browser", "icon": "🌐"}, {"id": "Mozilla.Firefox", "name": "Mozilla Firefox", "cat": "Browsers", "desc": "Open-source web browser", "icon": "🦊"}, {"id": "Brave.Brave", "name": "Brave", "cat": "Browsers", "desc": "Privacy-focused browser", "icon": "🦁"}, {"id": "Opera.Opera", "name": "Opera", "cat": "Browsers", "desc": "Web browser with built-in tools", "icon": "🔴"}, {"id": "VideoLAN.VLC", "name": "VLC Media Player", "cat": "Media", "desc": "Play video and audio files", "icon": "🎬"}, {"id": "Spotify.Spotify", "name": "Spotify", "cat": "Media", "desc": "Music streaming desktop app", "icon": "🎵"}, {"id": "OBSProject.OBSStudio", "name": "OBS Studio", "cat": "Media", "desc": "Recording and live streaming", "icon": "📹"}, {"id": "Audacity.Audacity", "name": "Audacity", "cat": "Media", "desc": "Audio recording and editing", "icon": "🎙️"}, {"id": "BlenderFoundation.Blender", "name": "Blender", "cat": "Design", "desc": "3D creation suite", "icon": "🧊"}, {"id": "GIMP.GIMP", "name": "GIMP", "cat": "Design", "desc": "Image editing application", "icon": "🖼️"}, {"id": "Inkscape.Inkscape", "name": "Inkscape", "cat": "Design", "desc": "Vector graphics editor", "icon": "✒️"}, {"id": "KDE.Krita", "name": "Krita", "cat": "Design", "desc": "Digital painting application", "icon": "🎨"}, {"id": "7zip.7zip", "name": "7-Zip", "cat": "Utilities", "desc": "File archiver and extractor", "icon": "📦"}, {"id": "Notepad++.Notepad++", "name": "Notepad++", "cat": "Utilities", "desc": "Powerful text editor", "icon": "📝"}, {"id": "Microsoft.PowerToys", "name": "Microsoft PowerToys", "cat": "Utilities", "desc": "Windows productivity tools", "icon": "⚙️"}, {"id": "voidtools.Everything", "name": "Everything", "cat": "Utilities", "desc": "Instant file search", "icon": "🔎"}, {"id": "SumatraPDF.SumatraPDF", "name": "SumatraPDF", "cat": "Utilities", "desc": "Lightweight PDF reader", "icon": "📄"}, {"id": "RARLab.WinRAR", "name": "WinRAR", "cat": "Utilities", "desc": "Archive manager (trialware)", "icon": "🗜️"}, {"id": "Microsoft.VisualStudioCode", "name": "Visual Studio Code", "cat": "Development", "desc": "Code editor", "icon": "💻"}, {"id": "Git.Git", "name": "Git", "cat": "Development", "desc": "Version control system", "icon": "🌱"}, {"id": "Python.Python.3.12", "name": "Python 3.12", "cat": "Development", "desc": "Python programming language", "icon": "🐍"}, {"id": "OpenJS.NodeJS.LTS", "name": "Node.js LTS", "cat": "Development", "desc": "JavaScript runtime", "icon": "🟩"}, {"id": "EclipseAdoptium.Temurin.21.JDK", "name": "Temurin JDK 21", "cat": "Development", "desc": "Java development kit", "icon": "☕"}, {"id": "Docker.DockerDesktop", "name": "Docker Desktop", "cat": "Development", "desc": "Container development platform", "icon": "🐳"}, {"id": "Discord.Discord", "name": "Discord", "cat": "Communication", "desc": "Voice, video and text chat", "icon": "💬"}, {"id": "Telegram.TelegramDesktop", "name": "Telegram", "cat": "Communication", "desc": "Messaging app", "icon": "✈️"}, {"id": "WhatsApp.WhatsApp", "name": "WhatsApp", "cat": "Communication", "desc": "Messaging app", "icon": "📱"}, {"id": "Zoom.Zoom", "name": "Zoom Workplace", "cat": "Communication", "desc": "Video meetings", "icon": "📞"}, {"id": "Google.Drive", "name": "Google Drive", "cat": "Cloud", "desc": "Cloud file synchronization", "icon": "☁️"}, {"id": "Dropbox.Dropbox", "name": "Dropbox", "cat": "Cloud", "desc": "Cloud storage and sync", "icon": "📁"}, {"id": "Valve.Steam", "name": "Steam", "cat": "Gaming", "desc": "PC games platform", "icon": "🎮"}, {"id": "EpicGames.EpicGamesLauncher", "name": "Epic Games Launcher", "cat": "Gaming", "desc": "PC games launcher", "icon": "🕹️"}, {"id": "Microsoft.Teams", "name": "Microsoft Teams", "cat": "Communication", "desc": "Meetings and collaboration", "icon": "👥"}, {"id": "Microsoft.Edge", "name": "Microsoft Edge", "cat": "Browsers", "desc": "Microsoft web browser", "icon": "🌀"}, {"id": "Google.ChromeRemoteDesktop", "name": "Chrome Remote Desktop", "cat": "Utilities", "desc": "Remote access utility", "icon": "🖥️"}, {"id": "KeePassXCTeam.KeePassXC", "name": "KeePassXC", "cat": "Utilities", "desc": "Offline password manager", "icon": "🔐"}, {"id": "ShareX.ShareX", "name": "ShareX", "cat": "Utilities", "desc": "Screenshots and screen capture", "icon": "📸"}, {"id": "HandBrake.HandBrake", "name": "HandBrake", "cat": "Media", "desc": "Video transcoder", "icon": "🎞️"}, {"id": "qBittorrent.qBittorrent", "name": "qBittorrent", "cat": "Utilities", "desc": "Open-source BitTorrent client", "icon": "⬇️"}, {"id": "Microsoft.PowerShell", "name": "PowerShell", "cat": "Development", "desc": "Cross-platform shell and scripting", "icon": "⌨️"}, {"id": "Microsoft.WindowsTerminal", "name": "Windows Terminal", "cat": "Development", "desc": "Modern terminal application", "icon": "🪟"}];
+const selected=new Set();let activeCat='All';let scriptText='';
+const $=id=>document.getElementById(id);
+const cats=['All',...new Set(APPS.map(a=>a.cat))];
+$('totalApps').textContent=APPS.length+'+';
+cats.forEach(c=>{let b=document.createElement('button');b.className='chip'+(c==='All'?' active':'');b.textContent=c;b.addEventListener('click',()=>{activeCat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x.textContent===c));render()});$('categories').append(b)});
+function filtered(){let q=$('search').value.trim().toLowerCase();return APPS.filter(a=>(activeCat==='All'||a.cat===activeCat)&&(!q||(a.name+' '+a.desc+' '+a.cat).toLowerCase().includes(q)))}
+function render(){let items=filtered();$('grid').innerHTML='';$('shownCount').textContent=items.length+' apps';
+if(!items.length){$('grid').innerHTML='<div class="empty">No apps match your search.</div>'}
+items.forEach(a=>{let lab=document.createElement('label');lab.className='app'+(selected.has(a.id)?' selected':'');let cb=document.createElement('input');cb.type='checkbox';cb.checked=selected.has(a.id);cb.setAttribute('aria-label','Select '+a.name);cb.addEventListener('change',()=>{cb.checked?selected.add(a.id):selected.delete(a.id);render()});let ic=document.createElement('span');ic.className='appicon';ic.textContent=a.icon;let txt=document.createElement('span');txt.className='apptext';let b=document.createElement('b');b.textContent=a.name;let sm=document.createElement('small');sm.textContent=a.desc;let cat=document.createElement('span');cat.className='appcat';cat.textContent=a.cat;txt.append(b,sm,cat);lab.append(cb,ic,txt);$('grid').append(lab)});
+$('count').textContent=selected.size;$('selectedLabel').textContent=selected.size?selected.size+' app'+(selected.size===1?'':'s')+' selected':'No apps selected';$('build').disabled=selected.size===0;
+}
+function makeScript(){let chosen=APPS.filter(a=>selected.has(a.id));let ids=chosen.map(a=>a.id);
+return ['# AppHub Windows installer script','# Generated: '+new Date().toISOString(),'# Review this file before running. Requires winget and an internet connection.','$ErrorActionPreference = "Continue"','Write-Host "AppHub - checking prerequisites..." -ForegroundColor Cyan','if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {','  Write-Host "winget is missing. Install or update App Installer from Microsoft Store." -ForegroundColor Red','  exit 1','}','$packages = @(',...ids.map(x=>'  "'+x+'"'),')','$failed = @()','foreach ($id in $packages) {','  Write-Host "`nInstalling $id ..." -ForegroundColor Cyan','  winget install --id $id --exact --silent --accept-package-agreements --accept-source-agreements','  if ($LASTEXITCODE -ne 0) { $failed += $id; Write-Warning "Could not confirm successful install: $id (exit $LASTEXITCODE)" }','}','if ($failed.Count -gt 0) { Write-Host "`nCheck these packages manually:" -ForegroundColor Yellow; $failed | ForEach-Object { Write-Host " - $_" } }','Write-Host "`nAppHub run finished." -ForegroundColor Green','Read-Host "Press Enter to close"'].join('\\r\\n')}
+function openModal(title,desc,body,withScript=false){$('modalTitle').textContent=title;$('modalDesc').textContent=desc;$('modalBody').innerHTML='';if(withScript){let pre=document.createElement('pre');pre.textContent=scriptText;$('modalBody').append(pre)}else{let ul=document.createElement('ul');APPS.filter(a=>selected.has(a.id)).forEach(a=>{let li=document.createElement('li');li.textContent=a.name+' — '+a.id;ul.append(li)});$('modalBody').append(ul)}$('copy').style.display=withScript?'inline-block':'none';$('download').style.display=withScript?'inline-block':'none';$('modal').style.display='flex'}
+$('search').addEventListener('input',render);
+$('clear').addEventListener('click',()=>{selected.clear();render()});
+$('selectVisible').addEventListener('click',()=>{filtered().forEach(a=>selected.add(a.id));render()});
+$('viewSelected').addEventListener('click',()=>{if(!selected.size)return;openModal('Selected applications','These are the package IDs that will be requested from winget.',null,false)});
+$('build').addEventListener('click',()=>{scriptText=makeScript();openModal('Your AppHub installer','Review the generated PowerShell script before running it.',null,true)});
+$('close').addEventListener('click',()=>$('modal').style.display='none');
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').style.display='none'});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(scriptText);$('copy').textContent='Copied!';setTimeout(()=>$('copy').textContent='Copy script',1500)}catch(e){alert('Clipboard access unavailable. Use Download .ps1 instead.')}});
+$('download').addEventListener('click',()=>{let blob=new Blob([scriptText],{type:'text/plain;charset=utf-8'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='AppHub-Installer.ps1';a.click();URL.revokeObjectURL(url)});
+render();
+</script>
+</body></html>
